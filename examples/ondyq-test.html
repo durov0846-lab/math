@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ондықтан аттап қосу және азайту — 1-сынып</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(160deg, #fff6d6 0%, #d8f1ff 100%);
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; color: #2b2d42;
+  }
+  .card {
+    background: #fff; width: 100%; max-width: 520px;
+    border-radius: 24px; padding: 28px 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.12); text-align: center;
+  }
+  h1 { font-size: 22px; color: #ef476f; margin-bottom: 6px; }
+  .sub { font-size: 14px; color: #6c757d; margin-bottom: 18px; }
+  .progress { height: 10px; background: #eee; border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+  .bar { height: 100%; width: 0; background: #06d6a0; transition: width .3s; }
+  .counter { font-size: 14px; color: #6c757d; margin-bottom: 18px; }
+  .question { font-size: 48px; font-weight: 800; margin: 10px 0 24px; color: #118ab2; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .opt {
+    font-size: 30px; font-weight: 700; padding: 18px 0;
+    border: 3px solid #ffd166; background: #fffaf0; border-radius: 18px;
+    cursor: pointer; transition: transform .1s, background .2s;
+    color: #2b2d42;
+  }
+  .opt:active { transform: scale(.96); }
+  .opt.correct { background: #06d6a0; border-color: #06d6a0; color: #fff; }
+  .opt.wrong { background: #ef476f; border-color: #ef476f; color: #fff; }
+  .opt:disabled { cursor: default; }
+  .feedback { min-height: 64px; margin-top: 18px; font-size: 18px; }
+  .feedback b { display: block; font-size: 22px; margin-bottom: 4px; }
+  .ok { color: #06a77d; } .bad { color: #ef476f; }
+  .btn {
+    margin-top: 10px; font-size: 20px; font-weight: 700;
+    padding: 14px 34px; border: none; border-radius: 16px;
+    background: #118ab2; color: #fff; cursor: pointer;
+  }
+  .hidden { display: none; }
+  .score { font-size: 56px; font-weight: 800; color: #06d6a0; margin: 16px 0; }
+  .stars { font-size: 42px; margin-bottom: 10px; }
+  .review { text-align: left; margin: 16px 0; font-size: 17px; }
+  .review div { padding: 6px 10px; border-radius: 10px; margin-bottom: 4px; }
+  .review .r-ok { background: #e6fbf4; }
+  .review .r-bad { background: #ffe8ee; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Ондықтан аттап қосу және азайту</h1>
+  <div class="sub">1-сынып · Математика · 15 мысал</div>
+
+  <div id="quiz">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="counter" id="counter"></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn hidden" id="next">Келесі ➜</button>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="stars" id="stars"></div>
+    <div>Сенің нәтижең:</div>
+    <div class="score" id="score"></div>
+    <div id="msg"></div>
+    <div class="review" id="review"></div>
+    <button class="btn" onclick="start()">Қайта бастау ↻</button>
+  </div>
+</div>
+
+<script>
+const data = [
+  { q: "35 + 7", a: 42, o: [32, 42, 41, 52], e: "35 + 5 = 40, 40 + 2 = 42" },
+  { q: "48 + 5", a: 53, o: [53, 43, 52, 54], e: "48 + 2 = 50, 50 + 3 = 53" },
+  { q: "26 + 8", a: 34, o: [24, 33, 34, 44], e: "26 + 4 = 30, 30 + 4 = 34" },
+  { q: "57 + 6", a: 63, o: [63, 53, 62, 73], e: "57 + 3 = 60, 60 + 3 = 63" },
+  { q: "19 + 4", a: 23, o: [13, 22, 33, 23], e: "19 + 1 = 20, 20 + 3 = 23" },
+  { q: "42 − 5", a: 37, o: [47, 37, 38, 33], e: "42 − 2 = 40, 40 − 3 = 37" },
+  { q: "31 − 6", a: 25, o: [25, 35, 26, 24], e: "31 − 1 = 30, 30 − 5 = 25" },
+  { q: "63 − 7", a: 56, o: [54, 66, 56, 57], e: "63 − 3 = 60, 60 − 4 = 56" },
+  { q: "54 − 9", a: 45, o: [45, 55, 44, 46], e: "54 − 4 = 50, 50 − 5 = 45" },
+  { q: "70 − 3", a: 67, o: [73, 77, 66, 67], e: "70 − 3 = 67" },
+  { q: "38 + 4", a: 42, o: [32, 41, 42, 52], e: "38 + 2 = 40, 40 + 2 = 42" },
+  { q: "85 − 8", a: 77, o: [77, 83, 78, 87], e: "85 − 5 = 80, 80 − 3 = 77" },
+  { q: "67 + 5", a: 72, o: [62, 72, 71, 82], e: "67 + 3 = 70, 70 + 2 = 72" },
+  { q: "90 − 6", a: 84, o: [96, 86, 84, 85], e: "90 − 6 = 84" },
+  { q: "29 + 9", a: 38, o: [38, 28, 37, 39], e: "29 + 1 = 30, 30 + 8 = 38" }
+];
+const praise = ["Дұрыс!", "Жарайсың!", "Тамаша!", "Керемет!"];
+let i, score, answers;
+
+function shuffle(arr) { return arr.slice().sort(() => Math.random() - 0.5); }
+
+function start() {
+  i = 0; score = 0; answers = [];
+  document.getElementById("quiz").classList.remove("hidden");
+  document.getElementById("result").classList.add("hidden");
+  show();
+}
+
+function show() {
+  const d = data[i];
+  document.getElementById("bar").style.width = (i / data.length * 100) + "%";
+  document.getElementById("counter").textContent = (i + 1) + " / " + data.length;
+  document.getElementById("question").textContent = d.q + " = ?";
+  document.getElementById("feedback").innerHTML = "";
+  document.getElementById("next").classList.add("hidden");
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  shuffle(d.o).forEach(v => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = v;
+    b.onclick = () => choose(b, v);
+    box.appendChild(b);
+  });
+}
+
+function choose(btn, v) {
+  const d = data[i];
+  const all = document.querySelectorAll(".opt");
+  all.forEach(b => {
+    b.disabled = true;
+    if (+b.textContent === d.a) b.classList.add("correct");
+  });
+  const fb = document.getElementById("feedback");
+  if (v === d.a) {
+    score++;
+    fb.innerHTML = '<b class="ok">' + praise[Math.floor(Math.random() * praise.length)] + '</b>' + d.e;
+  } else {
+    btn.classList.add("wrong");
+    fb.innerHTML = '<b class="bad">Қате. Дұрыс жауап: ' + d.a + '</b>' + d.e;
+  }
+  answers.push({ q: d.q, a: d.a, v });
+  const nx = document.getElementById("next");
+  nx.textContent = i === data.length - 1 ? "Нәтиже ➜" : "Келесі ➜";
+  nx.classList.remove("hidden");
+}
+
+document.getElementById("next").onclick = () => {
+  i++;
+  if (i < data.length) show(); else finish();
+};
+
+function finish() {
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("score").textContent = score + " / " + data.length;
+  const stars = score >= 14 ? "⭐⭐⭐" : score >= 10 ? "⭐⭐" : score >= 6 ? "⭐" : "💪";
+  document.getElementById("stars").textContent = stars;
+  document.getElementById("msg").textContent =
+    score >= 14 ? "Өте жақсы! Сен нағыз математиксің!" :
+    score >= 10 ? "Жақсы! Тағы аздап жаттық." :
+    "Қайта байқап көр, сен міндетті түрде үйренесің!";
+  document.getElementById("review").innerHTML = answers.map((r, n) =>
+    '<div class="' + (r.v === r.a ? "r-ok" : "r-bad") + '">' + (n + 1) + ". " + r.q + " = " + r.a +
+    (r.v === r.a ? " ✅" : " ❌ (сенің жауабың: " + r.v + ")") + "</div>"
+  ).join("");
+}
+
+start();
+</script>
+</body>
+</html>

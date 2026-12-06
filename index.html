@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Математикалық тест генераторы</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #f1f5fb; color: #22303c; padding: 16px; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  header { text-align: center; margin: 10px 0 20px; }
+  header h1 { font-size: 26px; color: #118ab2; }
+  header p { color: #6c7a89; margin-top: 6px; }
+  .panel { background: #fff; border-radius: 18px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+  .panel h2 { font-size: 18px; margin-bottom: 14px; color: #ef476f; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 10px 0 5px; }
+  input[type=text], input[type=number], select, textarea {
+    width: 100%; padding: 10px 12px; font-size: 16px; border: 2px solid #dde3ea; border-radius: 10px; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #118ab2; }
+  textarea { min-height: 120px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 15px; }
+  .check input { width: 20px; height: 20px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tab { flex: 1; padding: 10px; border: 2px solid #dde3ea; background: #f8fafc; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 600; }
+  .tab.active { border-color: #118ab2; background: #e3f4fb; color: #118ab2; }
+  .btn { padding: 12px 20px; font-size: 16px; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; color: #fff; }
+  .btn.blue { background: #118ab2; } .btn.green { background: #06a77d; } .btn.pink { background: #ef476f; } .btn.gray { background: #8d99ae; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .hint { font-size: 13px; color: #6c7a89; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 6px; border-bottom: 1px solid #eef1f5; text-align: center; }
+  th { color: #6c7a89; font-size: 13px; }
+  td input { width: 100%; padding: 6px; border: 1px solid #dde3ea; border-radius: 8px; font-size: 15px; text-align: center; }
+  td .del { background: none; border: none; font-size: 18px; cursor: pointer; color: #ef476f; }
+  .count { font-size: 14px; color: #6c7a89; margin-bottom: 8px; }
+  .hidden { display: none; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧮 Математикалық тест генераторы</h1>
+    <p>Мысалдарды таңдаңыз — дайын интерактивті тест-сайтты жүктеп алыңыз</p>
+  </header>
+
+  <div class="panel">
+    <h2>1. Тест туралы</h2>
+    <label>Тест атауы</label>
+    <input type="text" id="title" value="Ондықтан аттап қосу және азайту">
+    <label>Сипаттама</label>
+    <input type="text" id="subtitle" value="1-сынып · Математика">
+  </div>
+
+  <div class="panel">
+    <h2>2. Мысалдар</h2>
+    <div class="tabs">
+      <button class="tab active" data-mode="auto">⚙️ Автоматты</button>
+      <button class="tab" data-mode="manual">✍️ Өзім жазамын</button>
+    </div>
+
+    <div id="auto">
+      <div class="row">
+        <div>
+          <label>Мысал түрі</label>
+          <select id="kind">
+            <option value="1d">Бір таңбалы ± бір таңбалы (20 көлемінде)</option>
+            <option value="2d1d" selected>Екі таңбалы ± бір таңбалы (35 + 7)</option>
+            <option value="2d2d">Екі таңбалы ± екі таңбалы (35 + 27)</option>
+            <option value="tens">Ондықтармен (30 + 40, 70 − 20)</option>
+            <option value="mul">Көбейту кестесі (6 × 7)</option>
+            <option value="div">Бөлу (42 : 6)</option>
+          </select>
+        </div>
+        <div>
+          <label>Амал</label>
+          <select id="op">
+            <option value="both">Қосу және азайту</option>
+            <option value="+">Тек қосу</option>
+            <option value="-">Тек азайту</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Мысал саны</label>
+          <input type="number" id="count" value="15" min="1" max="50">
+        </div>
+        <div>
+          <label>Ең үлкен сан (жауап)</label>
+          <input type="number" id="max" value="100" min="10" max="1000">
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="carry" checked> Ондықтан аттап (35 + 7 = 42 сияқты)</label>
+      <div class="btns"><button class="btn blue" id="gen">🎲 Мысалдарды жасау</button></div>
+    </div>
+
+    <div id="manual" class="hidden">
+      <label>Әр жолға бір мысал жазыңыз</label>
+      <textarea id="manualText" placeholder="35 + 7&#10;42 - 5&#10;6 * 7&#10;48 : 6"></textarea>
+      <div class="hint">Белгілер: + − * × : / . Жауап өзі есептеледі.</div>
+      <div class="btns"><button class="btn blue" id="parse">📋 Тізімге қосу</button></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3. Мысалдар тізімі (өзгертуге болады)</h2>
+    <div class="count" id="listCount"></div>
+    <table>
+      <thead><tr><th>№</th><th>Мысал</th><th>Жауап</th><th>Қате нұсқалар</th><th></th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+    <div class="btns">
+      <button class="btn gray" id="add">➕ Жол қосу</button>
+      <button class="btn gray" id="clear">🗑 Тазалау</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>4. Дайын тест</h2>
+    <div class="btns">
+      <button class="btn green" id="preview">👁 Алдын ала қарау</button>
+      <button class="btn pink" id="download">⬇️ HTML жүктеп алу</button>
+    </div>
+    <div class="hint">Жүктелген файлды кез келген браузерде ашуға немесе Netlify / GitHub Pages-ке салуға болады.</div>
+  </div>
+</div>
+
+<script>
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+let items = [];
+let mode = "auto";
+
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  t.classList.add("active");
+  mode = t.dataset.mode;
+  $("auto").classList.toggle("hidden", mode !== "auto");
+  $("manual").classList.toggle("hidden", mode !== "manual");
+});
+
+// ---------- one example ----------
+function solve(a, op, b) {
+  if (op === "+") return a + b;
+  if (op === "−") return a - b;
+  if (op === "×") return a * b;
+  if (op === ":") return a / b;
+}
+
+function explain(a, op, b, ans) {
+  if (op === "+" && b < 10 && (a % 10) + b > 10 && a % 10 !== 0) {
+    const t = 10 - (a % 10), ten = a + t;
+    return `${a} + ${t} = ${ten}, ${ten} + ${b - t} = ${ans}`;
+  }
+  if (op === "−" && b < 10 && a % 10 < b && a % 10 !== 0) {
+    const u = a % 10, ten = a - u;
+    return `${a} − ${u} = ${ten}, ${ten} − ${b - u} = ${ans}`;
+  }
+  if ((op === "+" || op === "−") && b >= 10 && b % 10 !== 0) {
+    const tens = b - (b % 10), mid = op === "+" ? a + tens : a - tens;
+    return `${a} ${op} ${tens} = ${mid}, ${mid} ${op} ${b % 10} = ${ans}`;
+  }
+  if (op === ":") return `${ans} × ${b} = ${a}, сондықтан ${a} : ${b} = ${ans}`;
+  return `${a} ${op} ${b} = ${ans}`;
+}
+
+function distractors(a, op, b, ans) {
+  const set = new Set();
+  const cand = [ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans - 2];
+  if (op === "+" && b < 10) cand.unshift(a - (a % 10) + ((a % 10 + b) % 10));      // ондықты ұмытқан
+  if (op === "−" && b < 10) cand.unshift(a - (a % 10) + Math.abs((a % 10) - b));   // кері азайтқан
+  if (op === "×") cand.unshift(ans + a, ans - a, ans + b, ans - b);
+  if (op === ":") cand.unshift(ans + 1, ans - 1, b);
+  for (const c of cand) {
+    if (c >= 0 && c !== ans && Number.isInteger(c)) set.add(c);
+    if (set.size === 3) break;
+  }
+  while (set.size < 3) { const c = ans + rnd(-5, 5); if (c >= 0 && c !== ans) set.add(c); }
+  return [...set];
+}
+
+function makeItem(a, op, b) {
+  const ans = solve(a, op, b);
+  return { a, op, b, ans, wrong: distractors(a, op, b, ans), exp: explain(a, op, b, ans) };
+}
+
+// ---------- auto generation ----------
+function genOne(kind, op, carry, max) {
+  for (let tries = 0; tries < 500; tries++) {
+    let a, b, o = op === "both" ? pick(["+", "−"]) : (op === "+" ? "+" : "−");
+    if (kind === "1d") {
+      if (o === "+") { a = rnd(2, 9); b = rnd(2, 9); if (carry && a + b <= 10) continue; if (!carry && a + b > 10) continue; }
+      else { a = rnd(11, 18); b = rnd(2, 9); if (carry && a % 10 >= b) continue; if (!carry && a % 10 < b) continue; }
+    } else if (kind === "2d1d") {
+      b = rnd(2, 9);
+      if (o === "+") { a = rnd(11, max - b); if (carry && a % 10 + b <= 10) continue; if (!carry && a % 10 + b >= 10) continue; }
+      else { a = rnd(Math.max(11, b + 10), max); if (carry && (a % 10 >= b)) continue; if (!carry && a % 10 < b) continue; }
+    } else if (kind === "2d2d") {
+      if (o === "+") { a = rnd(11, max - 11); b = rnd(11, max - a); if (b < 11) continue;
+        if (carry && a % 10 + b % 10 <= 10) continue; if (!carry && a % 10 + b % 10 >= 10) continue; }
+      else { a = rnd(22, max); b = rnd(11, a - 10);
+        if (carry && a % 10 >= b % 10) continue; if (!carry && a % 10 < b % 10) continue; }
+    } else if (kind === "tens") {
+      if (o === "+") { a = rnd(1, 8) * 10; b = rnd(1, 9) * 10; if (a + b > max) continue; }
+      else { a = rnd(2, 9) * 10; b = rnd(1, a / 10 - 1) * 10; }
+    } else if (kind === "mul") { o = "×"; a = rnd(2, 9); b = rnd(2, 9); }
+    else if (kind === "div") { o = ":"; b = rnd(2, 9); const q = rnd(2, 9); a = b * q; }
+    const ans = solve(a, o, b);
+    if (ans < 0 || ans > Math.max(max, 81)) continue;
+    return makeItem(a, o, b);
+  }
+  return null;
+}
+
+$("gen").onclick = () => {
+  const kind = $("kind").value, op = $("op").value, carry = $("carry").checked;
+  const n = Math.min(50, Math.max(1, +$("count").value || 15)), max = +$("max").value || 100;
+  const seen = new Set(); items = [];
+  for (let k = 0; k < n * 30 && items.length < n; k++) {
+    const it = genOne(kind, op, carry, max);
+    if (!it) continue;
+    const key = it.a + it.op + it.b;
+    if (seen.has(key)) continue;
+    seen.add(key); items.push(it);
+  }
+  render();
+};
+
+// ---------- manual ----------
+function parseLine(line) {
+  const m = line.replace(/\s+/g, "").replace(/=.*$/, "")
+    .match(/^(\d+)([+\-−*×x:\/÷])(\d+)$/);
+  if (!m) return null;
+  const map = { "+": "+", "-": "−", "−": "−", "*": "×", "×": "×", "x": "×", ":": ":", "/": ":", "÷": ":" };
+  const a = +m[1], op = map[m[2]], b = +m[3];
+  if (op === ":" && (b === 0 || a % b !== 0)) return null;
+  if (op === "−" && b > a) return null;
+  return makeItem(a, op, b);
+}
+
+$("parse").onclick = () => {
+  const lines = $("manualText").value.split("\n").map(s => s.trim()).filter(Boolean);
+  const bad = [];
+  lines.forEach(l => { const it = parseLine(l); it ? items.push(it) : bad.push(l); });
+  render();
+  if (bad.length) alert("Мына жолдар оқылмады:\n" + bad.join("\n"));
+};
+
+// ---------- list ----------
+function render() {
+  const tb = $("list"); tb.innerHTML = "";
+  items.forEach((it, idx) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${idx + 1}</td>
+      <td><input value="${it.a} ${it.op} ${it.b}" data-f="expr"></td>
+      <td><b>${it.ans}</b></td>
+      <td><input value="${it.wrong.join(", ")}" data-f="wrong"></td>
+      <td><button class="del">✕</button></td>`;
+    tr.querySelector('[data-f=expr]').onchange = e => {
+      const n = parseLine(e.target.value);
+      if (n) { items[idx] = n; } else { alert("Мысал дұрыс емес"); }
+      render();
+    };
+    tr.querySelector('[data-f=wrong]').onchange = e => {
+      const w = e.target.value.split(/[,;\s]+/).map(Number).filter(v => !isNaN(v) && v !== it.ans);
+      if (w.length) it.wrong = [...new Set(w)].slice(0, 3);
+      render();
+    };
+    tr.querySelector(".del").onclick = () => { items.splice(idx, 1); render(); };
+    tb.appendChild(tr);
+  });
+  $("listCount").textContent = "Барлығы: " + items.length + " мысал";
+}
+
+$("add").onclick = () => {
+  const s = prompt("Мысал жазыңыз (мысалы: 35 + 7)");
+  if (!s) return;
+  const it = parseLine(s);
+  it ? (items.push(it), render()) : alert("Мысал дұрыс емес");
+};
+$("clear").onclick = () => { if (confirm("Тізімді тазалау керек пе?")) { items = []; render(); } };
+
+// ---------- build quiz page ----------
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function buildQuiz() {
+  const title = esc($("title").value || "Математика тесті");
+  const sub = esc($("subtitle").value || "");
+  const data = items.map(it => ({ q: `${it.a} ${it.op} ${it.b}`, a: it.ans, o: [it.ans, ...it.wrong], e: it.exp }));
+  return `<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${title}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Arial,sans-serif;background:linear-gradient(160deg,#fff6d6 0%,#d8f1ff 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;color:#2b2d42}
+.card{background:#fff;width:100%;max-width:520px;border-radius:24px;padding:28px 22px;box-shadow:0 10px 30px rgba(0,0,0,.12);text-align:center}
+h1{font-size:22px;color:#ef476f;margin-bottom:6px}
+.sub{font-size:14px;color:#6c757d;margin-bottom:18px}
+.progress{height:10px;background:#eee;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.bar{height:100%;width:0;background:#06d6a0;transition:width .3s}
+.counter{font-size:14px;color:#6c757d;margin-bottom:18px}
+.question{font-size:48px;font-weight:800;margin:10px 0 24px;color:#118ab2}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{font-size:30px;font-weight:700;padding:18px 0;border:3px solid #ffd166;background:#fffaf0;border-radius:18px;cursor:pointer;transition:transform .1s,background .2s;color:#2b2d42}
+.opt:active{transform:scale(.96)}
+.opt.correct{background:#06d6a0;border-color:#06d6a0;color:#fff}
+.opt.wrong{background:#ef476f;border-color:#ef476f;color:#fff}
+.opt:disabled{cursor:default}
+.feedback{min-height:64px;margin-top:18px;font-size:18px}
+.feedback b{display:block;font-size:22px;margin-bottom:4px}
+.ok{color:#06a77d}.bad{color:#ef476f}
+.btn{margin-top:10px;font-size:20px;font-weight:700;padding:14px 34px;border:none;border-radius:16px;background:#118ab2;color:#fff;cursor:pointer}
+.hidden{display:none}
+.score{font-size:56px;font-weight:800;color:#06d6a0;margin:16px 0}
+.stars{font-size:42px;margin-bottom:10px}
+.review{text-align:left;margin:16px 0;font-size:17px}
+.review div{padding:6px 10px;border-radius:10px;margin-bottom:4px}
+.review .r-ok{background:#e6fbf4}.review .r-bad{background:#ffe8ee}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>${title}</h1>
+<div class="sub">${sub} · ${data.length} мысал</div>
+<div id="quiz">
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="counter" id="counter"></div>
+<div class="question" id="question"></div>
+<div class="options" id="options"></div>
+<div class="feedback" id="feedback"></div>
+<button class="btn hidden" id="next">Келесі ➜</button>
+</div>
+<div id="result" class="hidden">
+<div class="stars" id="stars"></div>
+<div>Сенің нәтижең:</div>
+<div class="score" id="score"></div>
+<div id="msg"></div>
+<div class="review" id="review"></div>
+<button class="btn" onclick="start()">Қайта бастау ↻</button>
+</div>
+</div>
+<script>
+const data=${JSON.stringify(data)};
+const praise=["Дұрыс!","Жарайсың!","Тамаша!","Керемет!"];
+let i,score,answers;
+function shuffle(a){return a.slice().sort(()=>Math.random()-0.5)}
+function start(){i=0;score=0;answers=[];document.getElementById("quiz").classList.remove("hidden");document.getElementById("result").classList.add("hidden");show()}
+function show(){const d=data[i];document.getElementById("bar").style.width=(i/data.length*100)+"%";document.getElementById("counter").textContent=(i+1)+" / "+data.length;document.getElementById("question").textContent=d.q+" = ?";document.getElementById("feedback").innerHTML="";document.getElementById("next").classList.add("hidden");const box=document.getElementById("options");box.innerHTML="";shuffle(d.o).forEach(v=>{const b=document.createElement("button");b.className="opt";b.textContent=v;b.onclick=()=>choose(b,v);box.appendChild(b)})}
+function choose(btn,v){const d=data[i];document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(+b.textContent===d.a)b.classList.add("correct")});const fb=document.getElementById("feedback");if(v===d.a){score++;fb.innerHTML='<b class="ok">'+praise[Math.floor(Math.random()*praise.length)]+'</b>'+d.e}else{btn.classList.add("wrong");fb.innerHTML='<b class="bad">Қате. Дұрыс жауап: '+d.a+'</b>'+d.e}answers.push({q:d.q,a:d.a,v});const nx=document.getElementById("next");nx.textContent=i===data.length-1?"Нәтиже ➜":"Келесі ➜";nx.classList.remove("hidden")}
+document.getElementById("next").onclick=()=>{i++;i<data.length?show():finish()};
+function finish(){document.getElementById("quiz").classList.add("hidden");document.getElementById("result").classList.remove("hidden");const n=data.length,p=score/n;document.getElementById("score").textContent=score+" / "+n;document.getElementById("stars").textContent=p>=0.9?"⭐⭐⭐":p>=0.65?"⭐⭐":p>=0.4?"⭐":"💪";document.getElementById("msg").textContent=p>=0.9?"Өте жақсы! Сен нағыз математиксің!":p>=0.65?"Жақсы! Тағы аздап жаттық.":"Қайта байқап көр, сен міндетті түрде үйренесің!";document.getElementById("review").innerHTML=answers.map((r,n)=>'<div class="'+(r.v===r.a?"r-ok":"r-bad")+'">'+(n+1)+". "+r.q+" = "+r.a+(r.v===r.a?" ✅":" ❌ (сенің жауабың: "+r.v+")")+"</div>").join("")}
+start();
+<\/script>
+</body>
+</html>`;
+}
+
+function ready() {
+  if (!items.length) { alert("Алдымен мысалдарды жасаңыз"); return false; }
+  return true;
+}
+
+$("preview").onclick = () => {
+  if (!ready()) return;
+  const url = URL.createObjectURL(new Blob([buildQuiz()], { type: "text/html" }));
+  window.open(url, "_blank");
+};
+
+$("download").onclick = () => {
+  if (!ready()) return;
+  const name = ($("title").value || "test").trim().replace(/[^\p{L}\p{N} _-]/gu, "").replace(/\s+/g, "-") || "test";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([buildQuiz()], { type: "text/html" }));
+  a.download = name + ".html";
+  a.click();
+};
+
+// бастапқы мысалдар
+$("gen").click();
+</script>
+</body>
+</html>
